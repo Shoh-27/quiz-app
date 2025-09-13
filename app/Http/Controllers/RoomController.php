@@ -2,33 +2,72 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\RoomStarted;
 use App\Models\Room;
 use App\Models\Score;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
-class RoomController extends Controller {
-    public function store(Request $request) {
-        $room = Room::create(['quiz_id' => $request->quiz_id]);
+class RoomController extends Controller
+{
+    // Room yaratish
+    public function store(Request $request)
+    {
+        $request->validate([
+            'quiz_id' => 'required|exists:quizzes,id',
+        ]);
+
+        $room = Room::create([
+            'quiz_id' => $request->quiz_id,
+            'room_code' => strtoupper(uniqid()), // unique kod
+            'status' => 'waiting',
+        ]);
+
         return redirect()->route('rooms.join', $room->room_code);
     }
 
-    public function join($roomCode) {
+    // Roomga qo‘shilish
+    public function join($roomCode)
+    {
         $room = Room::where('room_code', $roomCode)->firstOrFail();
-        $score = Score::firstOrCreate(['user_id' => Auth::id(), 'quiz_id' => $room->quiz_id, 'room_id' => $room->id]);
-        return view('rooms.join', compact('room'));
+
+        $score = Score::firstOrCreate(
+            [
+                'user_id' => Auth::id(),
+                'quiz_id' => $room->quiz_id,
+                'room_id' => $room->id,
+            ],
+            [
+                'score' => 0,
+            ]
+        );
+
+        return view('rooms.join', compact('room', 'score'));
     }
 
-    public function start(Request $request, $roomCode) {
+    // Quizni boshlash
+    public function start(Request $request, $roomCode)
+    {
         $room = Room::where('room_code', $roomCode)->firstOrFail();
+
         $room->update(['status' => 'ongoing']);
-        broadcast(new RoomStarted($room));  // Notify all in room
+
+        broadcast(new RoomStarted($room)); // barcha userlarga signal yuboradi
+
         return response()->json(['success' => true]);
     }
 
-    public function play($roomCode) {
+    // Quizni o‘ynash
+    public function play($roomCode)
+    {
         $room = Room::where('room_code', $roomCode)->firstOrFail();
-        if ($room->status !== 'ongoing') abort(403);
+
+        if ($room->status !== 'ongoing') {
+            abort(403, 'Room hali boshlanmagan!');
+        }
+
         $questions = $room->quiz->questions;
+
         return view('rooms.play', compact('room', 'questions'));
     }
 }

@@ -15,4 +15,16 @@ class ScoreUpdated implements ShouldBroadcast {
     public $score;
     public function __construct(Score $score) { $this->score = $score; }
     public function broadcastOn() { return new Channel('quiz.'.$this->score->quiz_id); }  // Or 'room.'.$this->score->room_id for multiplayer
+
+    public function broadcastWith()
+    {
+        return [
+            'scores' => $this->quiz->scores()
+                ->with('user')
+                ->orderByDesc('score')
+                ->get()
+                ->toArray()
+        ];
+    }
+
 }

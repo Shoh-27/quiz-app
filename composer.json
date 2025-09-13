@@ -6,6 +6,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "doctrine/dbal": "^4.3",
         "laravel/framework": "^11.0",
         "laravel/reverb": "^1.5",
         "laravel/tinker": "^2.9",

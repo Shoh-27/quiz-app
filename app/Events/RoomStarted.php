@@ -10,7 +10,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class ScoreUpdated implements ShouldBroadcast {
+class RoomStarted implements ShouldBroadcast {
     use Dispatchable, InteractsWithSockets, SerializesModels;
     public $score;
     public function __construct(Score $score) { $this->score = $score; }
