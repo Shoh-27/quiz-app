@@ -18,7 +18,7 @@ Shuningdek, **multiplayer (xona yaratish)** funksiyasi ham qo‘shilgan.
 ## ⚙️ O‘rnatish
 1. Repozitoriyani clone qiling:
    ```bash
-   git clone https://github.com/username/quiz-app.git
+   git clone https://github.com/Shoh-27/quiz-app.git
    cd quiz-app
 composer install
 npm install && npm run build
